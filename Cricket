@@ -1,0 +1,57 @@
+import streamlit as st
+import pandas as pd
+import numpy as np
+import time
+
+# Page Configuration
+st.set_page_config(page_title="Cricket Market Load Tracker", layout="wide")
+st.title("📊 Live Cricket Market Load Tracker")
+st.subheader("Real-time Volume aur Odds Analysis")
+
+# Sidebar for Match Selection
+st.sidebar.header("Match Selection")
+match_name = st.sidebar.selectbox("Select Match", ["India vs Australia", "Mumbai Indians vs Chennai Super Kings"])
+
+# Creating Placeholders for Live Updates
+col1, col2 = st.columns(2)
+with col1:
+    st.markdown("### 📈 Live Market Load (Volume %)")
+    volume_chart = st.empty()
+with col2:
+    st.markdown("### 📉 Odds Movement Trend")
+    odds_chart = st.empty()
+
+# Historical data store karne ke liye list
+if 'history' not in st.session_state:
+    st.session_state.history = pd.DataFrame(columns=['Time', 'Team A Odds', 'Team B Odds'])
+
+# Live Data Simulation Loop (Har 2 second me data badlega)
+for i in range(100):
+    current_time = time.strftime("%H:%M:%S")
+    
+    # Dummy Live Data Generation (Asli app me yahan API ka data aayega)
+    team_a_volume = np.random.randint(50000, 150000)
+    team_b_volume = np.random.randint(30000, 120000)
+    total_volume = team_a_volume + team_b_volume
+    
+    team_a_load = (team_a_volume / total_volume) * 100
+    team_b_load = (team_b_volume / total_volume) * 100
+    
+    team_a_odds = round(np.random.uniform(1.80, 2.10), 2)
+    team_b_odds = round(np.random.uniform(1.85, 2.15), 2)
+    
+    # 1. Update Volume Bar Chart
+    df_volume = pd.DataFrame({
+        'Teams': ['Team A', 'Team B'],
+        'Market Load (%)': [team_a_load, team_b_load]
+    })
+    volume_chart.bar_chart(data=df_volume, x='Teams', y='Market Load (%)', use_container_width=True)
+    
+    # 2. Update Odds Trend Line Chart
+    new_row = pd.DataFrame({'Time': [current_time], 'Team A Odds': [team_a_odds], 'Team B Odds': [team_b_odds]})
+    st.session_state.history = pd.concat([st.session_state.history, new_row]).tail(10) # last 10 records
+    
+    df_trends = st.session_state.history.set_index('Time')
+    odds_chart.line_chart(df_trends, use_container_width=True)
+    
+    time.sleep(2) # 2 seconds ka gap
